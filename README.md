@@ -27,13 +27,13 @@ None. Caddy has no login; what it needs is a hostname that resolves to this mach
 | `CA_EMAIL` | Contact address for the ACME account |
 | `CLOUDFLARE_API_TOKEN` | Token with `Zone → DNS → Edit` on the zone being issued for |
 
-Defaults are empty, and an empty `CLOUDFLARE_API_TOKEN` is why a certificate request fails with `no solver` rather than a DNS error.
+Defaults are empty. DNS-01 requires both an image with the Cloudflare DNS module and the `dns cloudflare {env.CLOUDFLARE_API_TOKEN}` directive enabled in the Caddyfile's global block. Without the directive, Caddy has no DNS solver; with an empty or invalid token, Cloudflare API requests fail authentication.
 
 ## Usage
 
 Setup DNS records for `example.com` — replace it with the domain actually being served. Numbers to get right before the first `up`:
 
-- **Production**: a Cloudflare API token with `All zones - DNS:Edit`, or per-zone `example.com - DNS:Edit`. Without the DNS provider module, DNS-01 cannot run; the `Dockerfile` in this repository builds an image that has it.
+- **Production**: a Cloudflare API token with `All zones - DNS:Edit`, or per-zone `example.com - DNS:Edit`. DNS-01 requires the Cloudflare DNS provider module and the `dns cloudflare {env.CLOUDFLARE_API_TOKEN}` directive enabled in the Caddyfile's global block; the `Dockerfile` in this repository builds an image with the module.
 - **Demo or testing**: port 80 and 443 reachable from the internet, and Cloudflare's DNS proxy (the orange cloud) switched off until the certificate is issued. The HTTP challenge fails silently behind the proxy, and the failure looks like a timeout.
 
 Clone and enter this repository:
